@@ -17,7 +17,7 @@ from analysis import analyze_spread as run_analysis, connection_notes
 from common import ORIENTATIONS, load_cards, load_combos, load_spreads
 
 STRATEGY = "structure"
-MODEL = os.environ.get("TAROT_MODEL", "minilm")
+MODEL = os.environ.get("TAROT_MODEL", "bge")
 THEMES = ("general", "love", "career", "mood", "spiritual")
 GUIDE_TYPES = {"combination": "combination", "combinations": "combination", "suit": "suit",
                "suits": "suit", "reversal": "reversal", "reversals": "reversal"}
