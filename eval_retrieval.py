@@ -2,6 +2,7 @@
 
   python eval_retrieval.py --strategy structure --model minilm
   python eval_retrieval.py --strategy fixed --model bge
+Methods: naive (semantic top-k), filtered (exact card lookup / type filter, structure only), hybrid (BM25 + dense).
 Run it once per collection. Results go to results/retrieval_<split>.csv; rerunning a collection replaces its rows.
 The default split is dev. Use --split test only for the final run (week 13).
 """
@@ -63,6 +64,7 @@ def main():
     def check_card(card, orient):
         q, hit = f"{card} {orient}", card_hit(a.strategy, card, orient)
         run("naive", "card", retrieval.naive(a.strategy, a.model, q, a.k), hit)
+        run("hybrid", "card", retrieval.hybrid(a.strategy, a.model, q, a.k), hit)
         if a.strategy == "structure":
             run("filtered", "card", retrieval.metadata_filtered(
                 a.strategy, a.model, q, a.k, card=card, orientation=orient), hit)
@@ -70,6 +72,7 @@ def main():
     def check_pair(x, y):
         q, hit = f"{x} and {y} together", combo_hit(a.strategy, combos[frozenset((x, y))], x, y)
         run("naive", "combination", retrieval.naive(a.strategy, a.model, q, a.k), hit)
+        run("hybrid", "combination", retrieval.hybrid(a.strategy, a.model, q, a.k), hit)
         if a.strategy == "structure":
             run("filtered", "combination",
                 retrieval.metadata_filtered(a.strategy, a.model, q, a.k, type="combination"), hit)
@@ -85,6 +88,7 @@ def main():
         if any(c["orientation"] == "reversed" for c in drawn):
             q, hit = "how to read reversed cards", guide_hit(a.strategy)
             run("naive", "guide", retrieval.naive(a.strategy, a.model, q, a.k), hit)
+            run("hybrid", "guide", retrieval.hybrid(a.strategy, a.model, q, a.k), hit)
             if a.strategy == "structure":
                 run("filtered", "guide",
                     retrieval.metadata_filtered(a.strategy, a.model, q, a.k, type="reversal"), hit)

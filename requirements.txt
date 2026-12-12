@@ -1,3 +1,6 @@
 chromadb
 sentence-transformers
 pandas
+mcp<2
+requests
+rank_bm25
